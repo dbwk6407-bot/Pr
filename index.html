@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="iPad용 Procreate 5.4.11의 메뉴 위치, 기능, 설정값, 제스처를 실제 사용 중 찾아보는 인터랙티브 기능 안내 PWA.">
+<title>Procreate 5.4.11 기능 안내</title>
+<meta name="theme-color" content="#0d0d12">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="./assets/icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Procreate 안내">
+<link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body>
+<a class="skip" href="#app">본문으로 이동</a>
+<div id="banners" class="banners" aria-live="polite"></div>
+<div id="app" class="app" role="main"></div>
+<div id="modal" class="modal-host" hidden></div>
+<div id="toast" class="toast-host" aria-live="polite"></div>
+<noscript><p style="padding:24px">이 기능 안내는 JavaScript가 필요합니다.</p></noscript>
+<script type="module" src="./src/app/main.js"></script>
+</body>
+</html>
