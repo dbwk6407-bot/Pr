@@ -1,7 +1,7 @@
-const CACHE = 'guide-v5-2';
+const CACHE = 'guide-v5-3';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './assets/styles.css',
-  './src/main.js', './src/content.js', './src/figure.js', './src/hand.js',
+  './src/main.js', './src/content.js', './src/figure.js', './src/hand.js', './src/scenes.js', './src/situations.js', './src/diagrams.js',
   './assets/icons/icon-180.png', './assets/icons/icon-192.png', './assets/icons/icon-512.png', './assets/icons/icon-maskable.png',
   './assets/shots/layers.webp', './assets/shots/menu.webp', './assets/shots/clipA.webp', './assets/shots/clipB.webp',
   './assets/shots/brushlib.webp', './assets/shots/color.webp', './assets/shots/drop.webp', './assets/shots/side.webp'

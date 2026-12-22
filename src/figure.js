@@ -1,5 +1,6 @@
 /* 스크린샷 위에 번호 박스·손·화살표를 덧그리는 렌더러 */
-import { hand, arrow, ripple, pill, RED, gestureSVG } from './hand.js';
+import { handA, arrow, rippleA, pill, RED, gestureSVG, an, ANIM } from './hand.js';
+import { diagramSVG } from './diagrams.js';
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const IMG_W = 2388, IMG_H = 1668;
@@ -27,13 +28,17 @@ let clipN = 0;
 function shotSVG(f) {
   const crop = f.crop || [0, 0, IMG_W, IMG_H], fs = f.fs || 34, k = fs / 26;
   const cid = `clip${++clipN}`;
-  let s = `<svg class="shot" viewBox="${crop.join(' ')}" style="aspect-ratio:${crop[2]}/${crop[3]}" role="img" aria-label="${esc(f.alt || '')}" xmlns="http://www.w3.org/2000/svg">`;
+  let s = `<svg class="shot" viewBox="${crop.join(' ')}" role="img" aria-label="${esc(f.alt || '')}" xmlns="http://www.w3.org/2000/svg">`;
   s += `<defs><clipPath id="${cid}"><rect x="${crop[0]}" y="${crop[1]}" width="${crop[2]}" height="${crop[3]}"/></clipPath></defs><g clip-path="url(#${cid})">`;
   s += `<image href="${f.img}" x="0" y="0" width="${IMG_W}" height="${IMG_H}"/>`;
-  (f.hands || []).forEach(h => { s += hand(h.tips, { s: h.s || 1.8, op: h.op ?? 0.93, thumb: h.thumb ?? false }); });
+  if (f.img2) s += `<image href="${f.img2}" x="0" y="0" width="${IMG_W}" height="${IMG_H}" opacity="${ANIM ? 0 : 1}">${an('opacity', [0, 0, 1, 1, 0], 4)}</image>`;
+  (f.hands || []).forEach(h => { s += handA(h.frames || [h.tips], { s: h.s || 1.8, op: h.op ?? 0.93, thumb: h.thumb ?? false, still: h.still || 0, dur: h.dur || 3 }); });
   (f.extras || []).forEach(e => {
     if (e.t === 'arrow') s += arrow(...e.from, ...e.to, { k });
-    else if (e.t === 'ripple') s += ripple(e.x, e.y, k * 1.4);
+    else if (e.t === 'ripple') s += rippleA(e.x, e.y, k * 1.4);
+    else if (e.t === 'dot') s += `<circle r="${e.r || 62}" fill="${RED}" fill-opacity=".35" stroke="${RED}" stroke-width="${k * 7}" cx="${ANIM ? e.from[0] : e.to[0]}" cy="${ANIM ? e.from[1] : e.to[1]}">` +
+      an('cx', [e.from[0], e.to[0], e.to[0], e.from[0]], 3) + an('cy', [e.from[1], e.to[1], e.to[1], e.from[1]], 3) + `</circle>`;
+    else if (e.t === 'bar') s += `<rect x="${e.x}" y="${e.y}" width="${ANIM ? 60 : e.w * 0.6}" height="${k * 16}" rx="${k * 8}" fill="#2d7cf6">${an('width', [60, e.w, e.w * 0.3, 60], 3.2)}</rect>`;
     else if (e.t === 'pill') s += pill(e.x, e.y, e.text, { fs, anchor: e.anchor || 'start' });
   });
   (f.marks || []).forEach((m, i) => { s += mark(m, i, crop, fs); });
@@ -47,10 +52,12 @@ function legend(f) {
     ? `<li><b class="badge">${i + 1}</b><span><strong>${esc(m.txt)}</strong>${m.desc ? ` — ${esc(m.desc)}` : ''}</span></li>` : '').join('') + `</ol>`;
 }
 
+export { legend };
 export function figureHTML(f) {
-  let svg;
-  if (f.kind === 'gesture') svg = gestureSVG(f.g, f, f.alt || '');
-  else svg = shotSVG(f);
-  const tall = f.crop && f.crop[3] / f.crop[2] > 1.1 ? ' tall' : '';
-  return `<figure class="fig${tall}">${svg}${f.cap ? `<figcaption>${esc(f.cap)}</figcaption>` : ''}${legend(f)}</figure>`;
+  let svg, ar = 1.6;
+  if (f.kind === 'gesture') svg = gestureSVG(f, f.alt || '');
+  else if (f.kind === 'diagram') svg = diagramSVG(f.d, f.alt || '');
+  else { svg = shotSVG(f); const c = f.crop || [0, 0, IMG_W, IMG_H]; ar = c[2] / c[3]; }
+  svg = svg.replace('<svg ', `<svg style="--ar:${ar.toFixed(3)}" `);
+  return `<figure class="fig">${svg}${f.cap ? `<figcaption>${esc(f.cap)}</figcaption>` : ''}</figure>`;
 }
